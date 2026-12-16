@@ -1,4 +1,4 @@
-%global commit 2885818
+%global commit 967a86f
 
 Name:           azurewrath-bot
 Version:        1.0.0
