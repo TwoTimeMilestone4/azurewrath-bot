@@ -1,0 +1,181 @@
+diff -ruN base-with-first/src/commands/azurewrath-extra.js new-patched/src/commands/azurewrath-extra.js
+--- base-with-first/src/commands/azurewrath-extra.js	1970-01-01 00:00:00.000000000 +0000
++++ new-patched/src/commands/azurewrath-extra.js	2026-12-16 10:23:07.944564455 +0000
+@@ -0,0 +1,139 @@
++import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
++
++// /throw-user — Azurewrath throws a mentioned user into a Stigmatize vine
++export const throwUserCommand = {
++  data: new SlashCommandBuilder()
++    .setName('throw-user')
++    .setDescription('Azurewrath throws a user into a Stigmatize vine')
++    .addUserOption(option =>
++      option
++        .setName('target')
++        .setDescription('The user to throw')
++        .setRequired(true)
++    )
++    .addStringOption(option =>
++      option
++        .setName('flavor')
++        .setDescription('Optional flavor text')
++        .setRequired(false)
++        .setMaxLength(200)
++    ),
++
++  async execute(interaction) {
++    const target = interaction.options.getUser('target', true);
++    const flavor = interaction.options.getString('flavor') ?? 'Suffocate on your own karma.';
++
++    const embed = new EmbedBuilder()
++      .setColor(0x4b0082)
++      .setTitle('🪻 Enstrangle → Stigmatize')
++      .setDescription(
++        `**Azurewrath** lashes out a tentacle, snatches **${target}**, and hurls them into a waiting **Stigmatize** vine!\n\n` +
++        `*“${flavor}”*\n\n` +
++        `The vine wraps tight. Atropa III applied. They are not escaping anytime soon.`
++      )
++      .setFooter({ text: 'From the depths…' });
++
++    await interaction.reply({
++      embeds: [embed],
++      allowedMentions: { users: [target.id] }
++    });
++  }
++};
++
++// /fetch-latest-x-post — fetch the most recent post from an X/Twitter username
++// Requires X_BEARER_TOKEN in environment (X API v2 Bearer Token)
++export const fetchLatestXPostCommand = {
++  data: new SlashCommandBuilder()
++    .setName('fetch-latest-x-post')
++    .setDescription('Fetch the latest public post from an X (Twitter) username')
++    .addStringOption(option =>
++      option
++        .setName('username')
++        .setDescription('X username (without @)')
++        .setRequired(true)
++        .setMinLength(1)
++        .setMaxLength(15)
++    ),
++
++  async execute(interaction) {
++    await interaction.deferReply();
++
++    const username = interaction.options.getString('username', true).replace(/^@/, '').trim();
++    const bearer = process.env.X_BEARER_TOKEN?.trim();
++
++    if (!bearer) {
++      await interaction.editReply({
++        content: 'Missing `X_BEARER_TOKEN` in the environment. Set a Bearer token from the X Developer Portal to use this command.'
++      });
++      return;
++    }
++
++    try {
++      // 1. Resolve username → user id
++      const userRes = await fetch(
++        `https://api.twitter.com/2/users/by/username/${encodeURIComponent(username)}`,
++        { headers: { Authorization: `Bearer ${bearer}` } }
++      );
++
++      if (!userRes.ok) {
++        const errText = await userRes.text();
++        await interaction.editReply({
++          content: `X API error looking up @${username}: ${userRes.status} ${errText.slice(0, 200)}`
++        });
++        return;
++      }
++
++      const userData = await userRes.json();
++      if (!userData.data?.id) {
++        await interaction.editReply({ content: `Could not find user @${username}.` });
++        return;
++      }
++
++      const userId = userData.data.id;
++      const displayName = userData.data.name ?? username;
++
++      // 2. Fetch latest tweet
++      const tweetsRes = await fetch(
++        `https://api.twitter.com/2/users/${userId}/tweets?max_results=5&tweet.fields=created_at,text,public_metrics&exclude=replies,retweets`,
++        { headers: { Authorization: `Bearer ${bearer}` } }
++      );
++
++      if (!tweetsRes.ok) {
++        const errText = await tweetsRes.text();
++        await interaction.editReply({
++          content: `X API error fetching tweets: ${tweetsRes.status} ${errText.slice(0, 200)}`
++        });
++        return;
++      }
++
++      const tweetsData = await tweetsRes.json();
++      const tweet = tweetsData.data?.[0];
++
++      if (!tweet) {
++        await interaction.editReply({ content: `@${username} has no recent original posts.` });
++        return;
++      }
++
++      const embed = new EmbedBuilder()
++        .setColor(0x1da1f2)
++        .setAuthor({ name: `${displayName} (@${username})`, url: `https://x.com/${username}` })
++        .setDescription(tweet.text.length > 4000 ? tweet.text.slice(0, 3990) + '…' : tweet.text)
++        .addFields(
++          { name: 'Posted', value: tweet.created_at ? `<t:${Math.floor(new Date(tweet.created_at).getTime() / 1000)}:R>` : 'unknown', inline: true },
++          { name: 'Likes', value: String(tweet.public_metrics?.like_count ?? 0), inline: true },
++          { name: 'Reposts', value: String(tweet.public_metrics?.retweet_count ?? 0), inline: true }
++        )
++        .setFooter({ text: `Post ID: ${tweet.id}` })
++        .setTimestamp(tweet.created_at ? new Date(tweet.created_at) : new Date());
++
++      await interaction.editReply({ embeds: [embed] });
++    } catch (err) {
++      console.error('fetch-latest-x-post failed:', err);
++      await interaction.editReply({
++        content: 'Failed to fetch from X. Check the username and that `X_BEARER_TOKEN` is valid.'
++      });
++    }
++  }
++};
++
++export const extraCommands = [throwUserCommand, fetchLatestXPostCommand];
+diff -ruN base-with-first/src/deploy-commands.js new-patched/src/deploy-commands.js
+--- base-with-first/src/deploy-commands.js	2026-12-16 10:22:30.663000000 +0000
++++ new-patched/src/deploy-commands.js	2026-12-16 10:23:14.853000000 +0000
+@@ -4,6 +4,7 @@
+ import { pingCommand } from './commands/ping.js';
+ import { printCommand } from './commands/print.js';
+ import { azurewrathCommands } from './commands/azurewrath.js';
++import { extraCommands } from './commands/azurewrath-extra.js';
+ import { requireEnv } from './config.js';
+ 
+ const clientId = requireEnv('DISCORD_CLIENT_ID');
+@@ -18,6 +19,7 @@
+   pingCommand.data,
+   printCommand.data,
+   ...azurewrathCommands.map(cmd => cmd.data),
++  ...extraCommands.map(cmd => cmd.data),
+   messageLogsCommandData,
+   ...moderationCommandData
+ ].map(command => command.toJSON());
+diff -ruN base-with-first/src/index.js new-patched/src/index.js
+--- base-with-first/src/index.js	2026-12-16 10:22:30.987594198 +0000
++++ new-patched/src/index.js	2026-12-16 10:23:13.629000000 +0000
+@@ -11,6 +11,7 @@
+ import { pingCommand } from './commands/ping.js';
+ import { printCommand } from './commands/print.js';
+ import { azurewrathCommands } from './commands/azurewrath.js';
++import { extraCommands } from './commands/azurewrath-extra.js';
+ import { requireEnv } from './config.js';
+ import { openMessageLogStore } from './message-log-store.js';
+ import { createModerationLifecycle } from './moderation-lifecycle.js';
+@@ -32,6 +33,7 @@
+   [pingCommand.data.name, pingCommand],
+   [printCommand.data.name, printCommand],
+   ...azurewrathCommands.map(cmd => [cmd.data.name, cmd]),
++  ...extraCommands.map(cmd => [cmd.data.name, cmd]),
+   [messageLogsCommand.data.name, messageLogsCommand],
+   ...moderationCommands.map(command => [command.data.name, command])
+ ]);
