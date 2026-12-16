@@ -2,7 +2,7 @@ diff --git a/src/commands/azurewrath.js b/src/commands/azurewrath.js
 new file mode 100644
 --- /dev/null
 +++ b/src/commands/azurewrath.js
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,178 @@
 +import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
 +// Azurewrath v2 - CLEANED
 +// Source of truth: https://forsaken.wiki/Azure (Official Forsaken Wiki)
@@ -184,12 +184,8 @@ new file mode 100644
 diff --git a/src/deploy-commands.js b/src/deploy-commands.js
 --- a/src/deploy-commands.js
 +++ b/src/deploy-commands.js
-@@ -3,6 +3,7 @@
- import { moderationCommandData } from './commands/moderation.js';
- import { pingCommand } from './commands/ping.js';
- import { printCommand } from './commands/print.js';
+@@ -5,0 +6 @@
 +import { azurewrathCommands } from './commands/azurewrath.js';
- import { requireEnv } from './config.js';
 @@ -16,6 +17,7 @@
  const commands = [
    pingCommand.data,
