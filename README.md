@@ -95,14 +95,33 @@ stabbed him in the forest, Phosphorus turned his corpse into Azurewrath.
 ## Repository layout
 
 ```text
+.env.example             Example Discord environment variables
+.gitignore               Local environment and runtime-data exclusions
+AGENTS.md                Repository-specific guidance for AI coding agents
+CONTRIBUTING.md          Development and contribution guidance
+GETTING_STARTED.md       Detailed platform and Discord setup guide
+LICENSE                  MIT license
+Patches-for-Azurewrath/  Source patch artifacts for Azurewrath features
+README.md                Project overview and repository layout
+img/                     Repository images
+  1.png                  Bot avatar used at the top of this README
+bun.lock                 Bun dependency lockfile
+package.json             npm/Bun scripts and dependencies
 src/
-  commands/              Slash-command handlers and tests
-  config.js              Environment-variable validation
-  deploy-commands.js     Registers slash commands with Discord
-  index.js               Bot startup and event wiring
+  commands/
+    message-logs.js      Private paginated message-log command
+    message-logs.test.js Message-log tests
+    moderation.js        Moderation command definitions and handlers
+    moderation.test.js   Moderation tests
+    ping.js              Ping command
+    print.js             Print command
+  config.js              Required environment-variable validation
+  deploy-commands.js     Slash-command serialization and registration
+  index.js               Discord client startup and event/command wiring
   message-log-store.js   SQLite schema and message-log reads/writes
-  moderation-lifecycle.js Mute expiry and network-ban reconciliation
-data/                    Runtime database; do not commit
+  moderation-lifecycle.js
+                         Mute expiry and network-ban reconciliation
+data/                    Created at runtime; ignored by Git
 ```
 
 ## Development
