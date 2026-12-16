@@ -1,4 +1,4 @@
-%global commit 2885818
+%global commit 967a86f
 
 Name:           azurewrath-bot
 Version:        1.0.0
@@ -21,6 +21,7 @@ must be installed as described in GETTING_STARTED.md before running the bot.
 %prep
 %setup -q -c -T
 tar -xzf %{SOURCE0} --strip-components=1
+patch -p1 < Patches-for-Azurewrath/azurewrath-v2.patch
 
 %build
 
@@ -33,7 +34,6 @@ cp -a src %{buildroot}%{_datadir}/%{name}/
 %files
 %license LICENSE
 %doc README.md GETTING_STARTED.md CONTRIBUTING.md
-# Retained as a reference artifact; it targets older sources and is not applied.
 %doc Patches-for-Azurewrath/azurewrath-v2.patch
 %{_datadir}/%{name}
 
