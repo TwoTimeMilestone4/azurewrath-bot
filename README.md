@@ -4,7 +4,7 @@
 
 An open-source Discord.js bot fork with Azurewrath-themed branding and the
 moderation, message-log, and utility features of
-[`open-sourced-discord-bot`](https://github.com/DenverCoder1/open-sourced-discord-bot).
+[`open-sourced-discord-bot`](https://github.com/AzureTime-Developer-s/open-sourced-discord-bot).
 
 ## Features
 
