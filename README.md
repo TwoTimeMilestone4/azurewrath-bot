@@ -1,104 +1,129 @@
-<img src="img/1.png" alt="Screenshot" width="70">
+<img src="img/1.png" alt="Azurewrath bot avatar" width="70">
 
-# open-sourced-discord-bot
+# Azurewrath Discord Bot
 
-A small Discord.js bot for people who wants to quickly start and experiment it; The reason it's open source? I like to, whatchu gonna do?
+An open-source Discord.js bot fork with Azurewrath-themed branding and the
+moderation, message-log, and utility features of
+[`open-sourced-discord-bot`](https://github.com/DenverCoder1/open-sourced-discord-bot).
+
+## Features
+
+- `/ping` reports interaction latency, gateway latency, uptime, and system details.
+- `/print` echoes text supplied by the user.
+- `/message-logs` provides a private, paginated view of recent server messages.
+- `/ban`, `/unban`, `/kick`, `/timeout`, `/mute`, `/unmute`, and `/purge`
+  provide server moderation with Discord permission and role-hierarchy checks.
+- Network bans can restrict a user across servers that use the same bot.
+- Message activity is stored locally in SQLite and can include message edits,
+  deletions, attachments, and author information.
+
+Network bans and `/message-logs` require server Administrator permission.
+Message logging is persistent and has no automatic retention policy. Protect
+access to the local database and review applicable privacy requirements.
 
 ## Quick start
 
-You'll need Node.js 22 or newer with npm, or [Bun](https://bun.com/). To quickly set up the bot:
+Requires Node.js 22 or newer with npm, or [Bun](https://bun.com/).
 
-1. Copy `.env.example` to `.env` and set `DISCORD_TOKEN` and
-   `DISCORD_CLIENT_ID`.
-2. Install dependencies with `npm install` or `bun install`.
-3. Register commands, then start the bot:
+1. Copy `.env.example` to `.env`.
+2. Set `DISCORD_TOKEN` and `DISCORD_CLIENT_ID`.
+3. Optionally set `DISCORD_GUILD_ID` while developing to register commands only
+   for a test server.
+4. Install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+5. Register the slash commands, then start the bot:
 
    ```sh
    npm run deploy-commands
    npm start
    ```
 
-   *or with Bun, use `bun run deploy-commands:bun` and `bun run start:bun`.*
+   With Bun, use `bun run deploy-commands:bun` and `bun run start:bun`.
 
-See [GETTING_STARTED.md](./GETTING_STARTED.md) for platform-specific setup,
-Discord permissions, and troubleshooting.
-For changes, see [CONTRIBUTING.md](./CONTRIBUTING.md); [AGENTS.md](./AGENTS.md)
-to contribute or developing with AI agents.
+Guild commands appear quickly after deployment. Global commands can take up to
+an hour to propagate.
 
-## Commands
+See [GETTING_STARTED.md](./GETTING_STARTED.md) for platform setup, Discord
+application configuration, permissions, and troubleshooting.
 
-- `/ping` shows latency and host details
-- `/print` replies with the text you entered
-- `/message-logs` opens a message logs (available for roles with Administrator permission)
-- `/ban`, `/unban`, `/kick`, `/timeout`, `/mute`, `/unmute`, and `/purge`
-  provide server moderation. Network bans are available to administrators (or not)
-
-Note for `/message-logs`: to manage the logs, it should be under data/*.sqlite (else no if not created)
-
-## Azurewrath Features (Milestone IV Azure bots only)
-
-This bot adds a flavour-only command set about **Azurewrath / Azure / Aspen** from FORSAKEN.
-No real grab / ban / kick - info, quotes, and lore only.
-
-### Slash Commands
+## Available commands
 
 | Command | Description |
 |---|---|
-| `/quote` | Random verified quote from the wiki |
-| `/abilities` | List all Azure + Golem abilities |
-| `/perforating` | M1 - 22 HP, 1.8s, +1 dmg / Atropa stack |
-| `/seeker` | Seeker Bulb - 12s, 4 HP / shot, Atropa I |
-| `/stigmatize` | Stigmatize Vine - 15s, 12 HP, snare ~5s, Atropa III |
-| `/enstrangle` | Enstrangle - 25s, 10 grab + 5 throw |
-| `/golem` | Inflorescence - 15 Oblation, Golem 45s, swap 2.5s |
-| `/pummeling` | Golem M1 - 2.4s, 26 HP |
-| `/blooming` | Golem AoE - 7s, up to 35 HP, knock down |
-| `/unearthing` | Golem shockwave - 16s, 15 HP, fissure slows 70% / 8s |
+| `/ping` | Display latency and host details. |
+| `/print <text>` | Reply with the supplied text. |
+| `/message-logs` | Browse this server's recent message logs. Administrator only. |
+| `/ban <user> <scope> [duration_seconds] [reason]` | Ban a user from this server or across the bot network. |
+| `/unban <user> <scope> [reason]` | Unban a user from this server or across the bot network. |
+| `/kick <user> [reason]` | Kick a member from this server. |
+| `/timeout <user> <duration_seconds> [reason]` | Time out a member for up to 28 days. |
+| `/mute <user> [duration_seconds] [reason]` | Start a message mute. |
+| `/unmute <user> [reason]` | End a message mute. |
+| `/purge <amount> [reason]` | Delete 1-100 recent messages from the current channel. |
 
-### Lore
+Discord command permissions are only the first authorization layer. The bot
+also checks command-handler permissions and role hierarchy before moderation
+actions.
 
-- **Real name:** Aspen
-- **Full name:** Azurewrath
-- **Title:** The Sinbearer of Wrath
-- **8th Killer** in FORSAKEN, costs $2,000
-- **HP:** 1500 | **Walk:** 9.25 | **Run:** 27.25
-- **Voiced by:** LumiNovaVA
-- **Source:** [forsaken.wiki/Azure](https://forsaken.wiki/Azure)
+## Local data
 
-> Aspen was the botanist of the Family Home for The Reborn. Stabbed in the back by Two Time in the forest. Phosphorus turned his corpse into Azurewrath.
+Runtime data is stored under `data/`. The main database is
+`data/message-logs.sqlite`; it is ignored by Git and must not be committed.
+Do not share a database dump or message log containing private server activity.
 
-### Quotes
+## Azurewrath lore
 
-All quotes in `/quote` are **exact transcripts from the Voicelines table on forsaken.wiki**.
-No paraphrasing, no combining, no invented quotes.
+This fork uses an Azurewrath/Aspen theme for the bot experience. The in-repo
+bot currently does not register separate Azurewrath quote or ability commands.
+Character lore remains visual or descriptive context only.
 
-Examples:
-- `Lament, mourn and despair.`
-- `From the depths, I ARISE AGAIN!`
-- `You will all pay in blood, TEN FOLD!`
-- `I HATE YOU, I HATE YOU, I HATE YOU!`
-- `You chose the Spawn. Never me.`
+- **Name:** Aspen
+- **Azurewrath title:** The Sinbearer of Wrath
+- **FORSAKEN status:** 8th killer
+- **Health:** 1500
+- **Movement:** 9.25 walk / 27.25 run
+- **Voice:** LumiNovaVA
+- **Reference:** [forsaken.wiki/Azure](https://forsaken.wiki/Azure)
 
-### Passives / Mechanics
+Aspen was the botanist of the Family Home for The Reborn. After Two Time
+stabbed him in the forest, Phosphorus turned his corpse into Azurewrath.
 
-- **Atropic:** Plants inflict Atropa, max 6 stacks. Perforating a target with Atropa grants Oblation = stack count, then clears Atropa.
-- **Echolocation:** Plants trigger on sound, revealing survivor aura for 3s.
-- **Senescence:** Disarmed plants wither for 30s. Newly grown plants are Blooming for 40s and cannot be disarmed.
-- **Golem:** Cannot be stunned, takes no damage, -50% debuffs. No Oblation gain while Golem exists.
-
-## Repo layout
+## Repository layout
 
 ```text
 src/
-  commands/              Slash command handlers and their tests
-  config.js              Environment variable checks
+  commands/              Slash-command handlers and tests
+  config.js              Environment-variable validation
   deploy-commands.js     Registers slash commands with Discord
   index.js               Bot startup and event wiring
-  message-log-store.js   Local SQLite storage
-  moderation-lifecycle.js Timed mutes and ban reconciliation
+  message-log-store.js   SQLite schema and message-log reads/writes
+  moderation-lifecycle.js Mute expiry and network-ban reconciliation
 data/                    Runtime database; do not commit
 ```
 
+## Development
+
+Run tests with:
+
+```sh
+npm test
+```
+
+Or with Bun:
+
+```sh
+bun test
+```
+
+Tests use local mocks and do not contact Discord or perform moderation actions.
+For setup details and contribution guidance, see
+[GETTING_STARTED.md](./GETTING_STARTED.md),
+[CONTRIBUTING.md](./CONTRIBUTING.md), and [AGENTS.md](./AGENTS.md).
+
 ## License
 
-This repository is published under the MIT License
+This project is published under the MIT License. See [LICENSE](./LICENSE).
